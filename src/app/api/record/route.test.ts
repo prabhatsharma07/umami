@@ -179,3 +179,23 @@ describe('record route cache token binding', () => {
     );
   });
 });
+
+describe('DISABLE_REPLAY', () => {
+  test('refuses session recordings', async () => {
+    vi.stubEnv('DISABLE_REPLAY', '1');
+    parseRequestMock.mockResolvedValue({
+      body: {
+        type: 'record',
+        payload: { website: '11111111-1111-4111-8111-111111111111', events: [{}] },
+      },
+      error: undefined,
+    });
+
+    const response = await POST(new Request('http://localhost/api/record', { method: 'POST' }));
+
+    vi.unstubAllEnvs();
+
+    expect(response.status).toBe(403);
+    expect(saveRecording).not.toHaveBeenCalled();
+  });
+});

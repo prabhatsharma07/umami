@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import { getLocation, hasBlockedIp } from './detect';
+import { getClientInfo, getLocation, hasBlockedIp } from './detect';
 import { getIpAddress } from './ip';
 
 const IP = '127.0.0.1';
@@ -116,4 +116,24 @@ test('hasBlockedIp: allows traffic when the ASN database cannot be loaded', asyn
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
   await expect(hasBlockedIp('43.156.0.1')).resolves.toBe(false);
+});
+
+test('getClientInfo: LOCATION_COUNTRY_ONLY drops region and city', async () => {
+  vi.stubEnv('LOCATION_COUNTRY_ONLY', '1');
+
+  const info = await getClientInfo(
+    new Request('http://localhost/api/send', {
+      headers: {
+        'cf-connecting-ip': '8.8.8.8',
+        'cf-ipcountry': 'US',
+        'cf-region-code': 'CA',
+        'cf-ipcity': 'Los Angeles',
+      },
+    }),
+    {},
+  );
+
+  vi.unstubAllEnvs();
+
+  expect(info).toMatchObject({ country: 'US', region: undefined, city: undefined });
 });

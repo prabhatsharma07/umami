@@ -124,6 +124,10 @@ export async function POST(request: Request) {
       return withCorsHeaders(error());
     }
 
+    if (process.env.DISABLE_REPLAY && body.type === 'record') {
+      return withCorsHeaders(forbidden({ message: 'Session replay is disabled.' }));
+    }
+
     const { website: websiteId } = body.payload;
     const events = body.payload.events;
     const timestamp = body.payload.timestamp;

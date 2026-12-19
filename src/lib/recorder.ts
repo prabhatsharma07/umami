@@ -16,7 +16,7 @@ export function getRecorderConfig(value: unknown): RecorderConfig {
   const config = value as Record<string, unknown>;
   const nextConfig: RecorderConfig = {};
 
-  if (config.replayEnabled === true) {
+  if (config.replayEnabled === true && !process.env.DISABLE_REPLAY) {
     nextConfig.replayEnabled = true;
   }
 
