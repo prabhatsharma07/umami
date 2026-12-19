@@ -35,6 +35,12 @@ export async function POST(request: Request) {
       return collectError(request, payload);
     }
 
+    const identifyDisabled = !!process.env.DISABLE_IDENTIFY;
+
+    if (identifyDisabled && type === COLLECTION_TYPE.identify) {
+      return badRequest({ message: 'Identify is disabled.' });
+    }
+
     const {
       website: websiteId,
       pixel: pixelId,
@@ -104,7 +110,7 @@ export async function POST(request: Request) {
     }
 
     const createdAt = timestamp !== undefined ? new Date(timestamp * 1000) : new Date();
-    const distinctId = truncateString(id, FIELD_LENGTH.distinctId);
+    const distinctId = identifyDisabled ? undefined : truncateString(id, FIELD_LENGTH.distinctId);
 
     const { sessionId, visitId, iat, sessionDrift } = await resolveIdentifiedSession({
       websiteId,

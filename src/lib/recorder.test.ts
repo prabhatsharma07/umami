@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { getRecorderConfig, getRecorderEnabled } from './recorder';
 
 describe('getRecorderConfig', () => {
@@ -52,5 +52,17 @@ describe('getRecorderEnabled', () => {
     expect(getRecorderEnabled({})).toBe(false);
     expect(getRecorderEnabled(null)).toBe(false);
     expect(getRecorderEnabled({ sampleRate: 1 })).toBe(false);
+  });
+});
+
+describe('DISABLE_REPLAY', () => {
+  test('never reports replay as enabled and leaves heatmaps alone', () => {
+    vi.stubEnv('DISABLE_REPLAY', '1');
+
+    const config = getRecorderConfig({ replayEnabled: true, heatmapEnabled: true });
+
+    vi.unstubAllEnvs();
+
+    expect(config).toEqual({ heatmapEnabled: true });
   });
 });

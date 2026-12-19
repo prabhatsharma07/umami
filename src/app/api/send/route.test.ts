@@ -1070,3 +1070,21 @@ describe('client salt', () => {
     expect(saveSessionLinkMock.mock.calls[0][0]).toMatchObject({ sessionId: anonBody.sessionId });
   });
 });
+
+describe('DISABLE_IDENTIFY', () => {
+  test('refuses identify calls and ignores a distinct id on events', async () => {
+    vi.stubEnv('DISABLE_IDENTIFY', '1');
+
+    const identify = await callPOST({
+      type: 'identify',
+      payload: { website: WEBSITE_ID, id: 'user-1' },
+    });
+    await callPOST({ type: 'event', payload: { website: WEBSITE_ID, url: '/', id: 'user-1' } });
+
+    vi.unstubAllEnvs();
+
+    expect(identify.status).toBe(400);
+    expect(createSessionMock).toHaveBeenCalledTimes(1);
+    expect(createSessionMock.mock.calls[0][0].distinctId).toBeUndefined();
+  });
+});
